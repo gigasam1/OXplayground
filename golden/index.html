@@ -635,8 +635,8 @@ body.phone #edDone{padding:11px;font-size:17px;border-radius:12px}
               <div class="setItem"><div><b>⏱ 기본 제한시간</b><small>문제를 낼 때마다 이 시간으로 시작해요 (그림 문제는 넉넉하게!)</small></div><div class="durChips"></div>
                 <select id="sDur" hidden><option>20</option><option selected>30</option><option>45</option><option>60</option></select></div>
               <label class="setItem"><div><b>✅ 자동 채점 · 정답 자동 공개</b><small>O/X·주관식은 시간이 끝나면 보드를 들고 3초 뒤 저절로 채점해요. 그사이 갤러리에서 고치면 선생님이 확정해요</small></div><input type="checkbox" id="sAuto" checked class="sw"></label>
-              <div class="setItem"><div><b>🟦 방석 개수</b><small>강당 바닥에 깔 번호 방석 수예요 (1~60). 학생이 더 많으면 방석이 저절로 늘어나요</small></div>
-                <div style="display:flex;gap:6px;align-items:center"><input id="sMats" type="number" min="1" max="60" value="30" style="width:80px;border:2px solid #cbd5e1;border-radius:10px;padding:8px;font-size:17px;font-weight:900;text-align:center"><button class="btn g" id="bMats">적용</button></div></div>
+              <div class="setItem"><div><b>🟦 방석 개수</b><small>강당 바닥에 깔 번호 방석 수예요 (1~42, 한 줄에 6개씩). 학생이 더 많으면 방석이 저절로 늘어나요</small></div>
+                <div style="display:flex;gap:6px;align-items:center"><input id="sMats" type="number" min="1" max="42" value="18" style="width:80px;border:2px solid #cbd5e1;border-radius:10px;padding:8px;font-size:17px;font-weight:900;text-align:center"><button class="btn g" id="bMats">적용</button></div></div>
               <label class="setItem"><div><b>😅 모두 틀리면 전원 생존</b><small>탈락형에서 남은 학생이 전부 틀리면 아무도 탈락하지 않아요</small></div><input type="checkbox" id="sRevive" checked class="sw"></label>
               <div class="setItem" id="demoBox" hidden><div><b>🧪 데모 테스트 (봇)</b><small>가짜 학생을 넣어 미리 연습해요. 새 탭에서 학생으로 들어가도 돼요.</small></div>
                 <div style="display:flex;gap:6px"><button class="btn" id="bBots">🤖 봇 +10</button><button class="btn" id="bBotsClear">봇 제거</button></div></div>
@@ -968,8 +968,8 @@ const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36
 const clean = o => JSON.parse(JSON.stringify(o));
 const randomSpawn = () => ({x: rand(560, 720), y: rand(770, 800)});     // 강당 뒷문 근처에서 들어와요
 /* ---------- 자리 (도전! 골든벨처럼 번호 방석에 앉아요) ---------- */
-const SEAT_COLS = 10, SEAT_DX = 64, SEAT_DY = 58, SEAT_Y0 = 400;
-let SEAT_MATS = 30;   // 설정에서 바꿔요 (게임 상태 mats 로 모든 화면에 같이 반영)
+const SEAT_COLS = 6, SEAT_DX = 84, SEAT_DY = 60, SEAT_Y0 = 400;   // 한 줄에 방석 6개
+let SEAT_MATS = 18;   // 설정에서 바꿔요 (게임 상태 mats 로 모든 화면에 같이 반영)
 const seatPos = k => ({x: 640 - ((k % SEAT_COLS) - (SEAT_COLS - 1)/2)*SEAT_DX, y: SEAT_Y0 + Math.floor(k / SEAT_COLS)*SEAT_DY + 8});
 const seatOf = id => { const k = S.game?.seats?.[id]; return k == null ? null : k; };
 // 탈락한 학생(응원단)은 강당을 돌아다녀요 — 단, 방석 구역 안으로는 못 들어와요
@@ -1103,7 +1103,7 @@ async function makeFirebaseNet(room){
 function normGame(g){
   g = g || {};
   return {
-    phase: g.phase || 'lobby', round: g.round || 0, q: g.q || '', qt: ['draw','ox'].includes(g.qt) ? g.qt : 'text', mats: clamp(+g.mats || 30, 1, 60),
+    phase: g.phase || 'lobby', round: g.round || 0, q: g.q || '', qt: ['draw','ox'].includes(g.qt) ? g.qt : 'text', mats: clamp(+g.mats || 18, 1, 42),
     dur: g.dur || 30, endAt: g.endAt || 0, mode: g.mode === 'score' ? 'score' : 'elim',
     ans: g.ans || '', exp: g.exp || '', out: g.out || {}, lastOut: g.lastOut || {}, late: g.late || {},
     marks: g.marks || {}, scores: g.scores || {}, nOk: g.nOk || 0, nNo: g.nNo || 0,
@@ -1147,9 +1147,9 @@ function setGame(g){              // 교사만 호출
 }
 
 function syncMats(g){
-  const used = Object.values(g.seats || {}), need = Math.max(g.mats || 30, used.length ? Math.max(...used) + 1 : 0);
+  const used = Object.values(g.seats || {}), need = Math.max(g.mats || 18, used.length ? Math.max(...used) + 1 : 0);
   if (need !== SEAT_MATS){ SEAT_MATS = need; buildSeats(); }
-  if ($('sMats') && document.activeElement !== $('sMats')) $('sMats').value = g.mats || 30;
+  if ($('sMats') && document.activeElement !== $('sMats')) $('sMats').value = g.mats || 18;
 }
 function applyGame(raw){
   const g = normGame(raw);
@@ -3316,7 +3316,7 @@ $('setRun').onclick = e => {
 renderSets();
 
 $('bMats').onclick = () => {
-  const n = clamp(Math.round(+$('sMats').value || 30), 1, 60); $('sMats').value = n;
+  const n = clamp(Math.round(+$('sMats').value || 18), 1, 42); $('sMats').value = n;
   if (S.role !== 'teacher') return;
   setGame({...S.game, mats:n});
   const used = Object.values(S.game.seats || {}).length;
