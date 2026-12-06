@@ -418,7 +418,7 @@ body.phone #cheerBar{bottom:84px;left:12px;transform:none;width:calc(100vw - 96p
     <div class="rbox out"><h4>😵 탈락 <b id="rOutN">0</b></h4><div class="rlist" id="rOut"></div></div>
   </div>
   <div id="qbar" hidden><span id="qbNum">Q1</span><span id="qbText"></span><span id="qbTime">15</span></div>
-  <div class="chip" id="hint" hidden>바닥 터치·클릭 또는 방향키로 이동 · 드래그: 회전 · 우클릭 드래그/두 손가락: 시점 이동 · 휠: 확대 · 1~8 동작</div>
+  <div class="chip" id="hint" hidden>바닥 터치·클릭 또는 방향키로 이동 · 드래그: 회전 · 우클릭 드래그/두 손가락: 시점 이동 · 휠: 확대 · 숫자키 1~0 동작</div>
   <div id="toast"></div>
   <div id="cmodal" hidden><div class="cm-card"><div class="cm-ico" id="cmIco">🚪</div><h3 id="cmTitle"></h3><p id="cmMsg"></p><div class="cm-btns" id="cmBtns"></div></div></div>
   <div id="byeOverlay" hidden><div class="cm-card"><div class="cm-ico">👋</div><h3>선생님이 방을 닫았어요</h3><p>오늘도 수고했어요! 잠시 후 첫 화면으로 돌아가요.</p></div></div>
@@ -3241,7 +3241,7 @@ function applyUiMode(){
   if (!ph){ document.body.classList.remove('menuOpen', 'emoOpen'); S.joyVec = null; }
   if (S.role === 'student') $('hint').textContent = ph
     ? '👆 바닥을 톡: 이동 · 🕹 왼쪽 아래: 조이스틱 · ✌️ 두 손가락: 시점 · 😊 동작'
-    : '바닥 터치·클릭 또는 방향키로 이동 · 드래그: 회전 · 우클릭 드래그/두 손가락: 시점 이동 · 휠: 확대 · 1~8 동작';
+    : '바닥 터치·클릭 또는 방향키로 이동 · 드래그: 회전 · 우클릭 드래그/두 손가락: 시점 이동 · 휠: 확대 · 숫자키 1~0 동작';
   if (S.net) setTimeout(resize, 0);
 }
 $('uiModeBtn').onclick = () => {
